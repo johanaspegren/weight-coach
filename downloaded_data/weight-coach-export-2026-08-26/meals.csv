@@ -1,0 +1,58 @@
+id,date,source,category,raw_text,parsed_json,kcal,protein_g,carbs_g,fat_g,food_groups,template_id,created_at
+1,2026-07-27,manual,lunch,"Subway, 6 inches, Chicken Teriyaki",,400,25.0,35.0,8.0,"protein, grain, veg, other",1,2026-07-27T16:28:04.518011
+2,2026-07-27,manual,dinner,Ungspannkaka med tomat och feta-ost,,700,,,,"veg,dairy",2,2026-07-27T21:37:50.675643
+3,2026-07-28,manual,lunch,Libanesisk buffe,,600,,,,,3,2026-07-28T12:36:09.626847
+4,2026-07-28,manual,snack,"Vetekrans, 1 bit",,200,20.0,30.0,5.0,"protein, grain",4,2026-07-28T18:37:09.080628
+5,2026-07-28,manual,dinner,"Isbergssallad, tomat, gurka, ungsbakad lax",,400,,,,"veg,grain,fat",5,2026-07-28T18:38:44.964182
+6,2026-07-29,manual,lunch,"Omelett on three eggs, onion, lettuce and tomatoe",,390,20.0,,,,6,2026-07-29T11:32:23.051853
+7,2026-07-29,manual,lunch,"Chicken and sallad (lettuce) aome tsaziki, a small glass o beeer",,450,,,,,7,2026-07-29T17:53:35.778621
+8,2026-07-30,manual,lunch,Salmon ,,800,60.0,65.0,30.0,,8,2026-07-30T17:21:17.222385
+9,2026-07-30,manual,lunch,"salmon, and 150g of root sallad, a little vinegar",,320,24.0,22.0,13.0,,9,2026-07-30T17:24:39.476592
+10,2026-07-30,manual,snack,Wienerbröd,,350,,,,,10,2026-07-30T19:30:55.656485
+11,2026-07-30,manual,snack,"Keso, finn crisp, tomatoes",,200,25.0,,,,11,2026-07-30T19:32:23.464858
+12,2026-07-31,manual,lunch,"3 ägg, sallad med råkost och tomat",,280,20.0,15.0,15.0,,12,2026-07-31T10:48:42.374188
+13,2026-07-31,manual,lunch,bolagsmiddag,,1000,50.0,40.0,50.0,,13,2026-07-31T22:50:21.802284
+14,2026-08-01,manual,lunch,"Brunch, tuna, sausage, salmon, sallad",,500,,,,,14,2026-08-01T20:37:36.062103
+15,2026-08-01,manual,dinner,planksteak,,500,,,,,15,2026-08-01T20:39:56.157407
+16,2026-08-02,manual,lunch,"tuna, 1 egg, sallad, tomatoes, salmon and avocado",,400,,,,,16,2026-08-02T21:58:43.533494
+17,2026-08-02,manual,dinner,3 kabanoss (90% meat) and sauerkraut (a lot),,500,,,,,17,2026-08-02T22:00:13.121712
+18,2026-08-03,manual,lunch,Picadelly,,500,25.0,,,,18,2026-08-03T16:31:09.292242
+19,2026-08-03,manual,snack,Two scopes of sorbet,,200,,,,,19,2026-08-03T16:32:12.622658
+20,2026-08-04,manual,lunch,"2 hamburger, no dressing, no cheese, leetuce, tomatoe, alcoholfree beer",,850,55.0,,,,20,2026-08-04T18:07:08.943861
+21,2026-08-04,manual,lunch,Yakinuki with salad instead o rice,,370,30.0,,,,21,2026-08-04T18:08:54.275394
+22,2026-08-05,manual,lunch,"sushi, 8 bitar",,430,30.0,,,,22,2026-08-05T18:00:23.166545
+23,2026-08-05,manual,lunch,taco,,700,40.0,,,,23,2026-08-05T18:02:27.964937
+24,2026-08-06,manual,lunch,Makrillfiléer på FInncrisp,,800,65.0,,,,24,2026-08-06T14:49:01.159859
+25,2026-08-06,manual,dinner,Yakinuki with lettuce,,400,40.0,,,,25,2026-08-06T18:43:47.305416
+26,2026-08-07,manual,dinner,Köttgryta med en potatis,,500,35.0,,,,26,2026-08-08T11:32:26.956485
+27,2026-08-08,manual,lunch,"Omelette on 4 eggs, firied onion and carrots",,500,30.0,,,,27,2026-08-08T11:34:30.104705
+28,2026-08-08,manual,dinner,Yakinuki rolls,,800,35.0,,,,28,2026-08-09T10:56:13.134180
+29,2026-08-09,manual,lunch,Hamburger (only meat) and sauerkraut,,520,50.0,,,,29,2026-08-09T10:57:47.455486
+30,2026-08-10,manual,lunch,Kebab w pita,,700,30.0,,,,30,2026-08-10T21:47:35.006019
+31,2026-08-10,manual,dinner,"Chicken curry, modest rice, plenty vegetables",,700,35.0,,,,31,2026-08-10T21:48:35.748114
+32,2026-08-11,manual,lunch,Ceasrasalad,,700,55.0,,,,32,2026-08-11T17:20:26.192453
+33,2026-08-11,manual,dinner,"Schnitzsel (1 small) some pepparrot and sweet-chili souce, one potatoe",,460,30.0,,,,33,2026-08-11T17:21:58.377293
+34,2026-08-11,manual,snack,Kvarg + havreringar,,250,25.0,,,,34,2026-08-11T17:23:32.453451
+35,2026-08-12,manual,lunch,McDonalds hamburger + dbl cheesburger,,721,40.0,,,,35,2026-08-13T16:03:18.460058
+36,2026-08-12,manual,dinner,Charkbricka + vitlöksbröd,,700,35.0,,,,36,2026-08-13T16:04:08.645023
+37,2026-08-13,manual,lunch,Chicken + salad in pita,,600,40.0,,,,37,2026-08-13T16:04:51.413486
+38,2026-08-16,manual,lunch,Spaghetti och köttfärssås,,700,30.0,,,,38,2026-08-18T19:56:05.689547
+39,2026-08-16,manual,dinner,huge salad + chicken + turkey bacon,,500,55.0,,,,39,2026-08-18T19:56:36.912911
+40,2026-08-17,manual,lunch,"chicken pita, salad, no sauce",,500,40.0,,,,40,2026-08-18T19:57:00.983198
+41,2026-08-18,manual,lunch,"pulled turkey pita, lots of salad, no sauce",,500,40.0,,,,41,2026-08-18T19:57:19.752510
+42,2026-08-18,manual,lunch,Chicken Tikka + Mix Dal,,550,50.0,,,,42,2026-08-18T19:58:07.314395
+43,2026-08-18,manual,dinner,"Smoked salmon, sallad",,350,30.0,,,,43,2026-08-18T19:59:19.748844
+44,2026-08-18,manual,snack,Kvarg med havrerullar,,130,21.0,,,,44,2026-08-18T20:00:24.715225
+45,2026-08-19,pending,lunch,Indisk köttgryta och vegetables med pumpa,,,,,,,45,2026-08-19T10:52:30.831702
+46,2026-08-19,pending,dinner,"Sallad, with a little chicken",,,,,,,46,2026-08-19T16:33:07.954356
+47,2026-08-20,manual,lunch,Pasta + tomato sauce + some shrimp,,550,25.0,,,,47,2026-08-21T05:18:11.242154
+48,2026-08-20,manual,dinner,Falukorv + spaghetti + lettuce,,700,30.0,,,,48,2026-08-21T05:18:39.807809
+49,2026-08-22,manual,lunch,Salad lunch,,400,20.0,,,,49,2026-08-24T05:48:42.295097
+50,2026-08-22,manual,dinner,Oxfile m klyftpotatis,,800,45.0,,,,50,2026-08-24T05:49:18.249975
+51,2026-08-23,manual,lunch,Filmjölk o flingor,,350,12.0,,,,51,2026-08-24T05:49:51.070411
+52,2026-08-23,manual,dinner,Salmon pita,,650,35.0,,,,52,2026-08-24T05:50:13.565432
+53,2026-08-24,manual,lunch,"Sushi, AKA 8pieces, 2 salmon, 1 tuna, 1 shrimp, 5 Maki rolls",,450,23.0,,,,53,2026-08-25T07:34:29.888476
+54,2026-08-24,manual,dinner,"Sallad, varmrökt lax 150, mango, tomat, onion. 3 knäckemackor med ost",,820,54.0,,,,54,2026-08-25T07:35:35.746156
+55,2026-08-25,manual,lunch,"Poke bowl, Hawaiian salmon",,700,35.0,,,,55,2026-08-26T05:20:40.833513
+56,2026-08-25,manual,dinner,2 cheesburgers,,700,35.0,,,,56,2026-08-26T05:21:15.820135
+57,2026-08-25,manual,snack,Kvarg + havrerullar,,300,22.0,,,,57,2026-08-26T05:21:57.945707

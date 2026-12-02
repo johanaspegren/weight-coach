@@ -1,11 +1,25 @@
 // Shared response shapes for the weight-coach API.
 
+export interface WeighIn {
+  id: string;
+  source: string;
+  date: string;
+  measured_at: string | null;
+  weight_kg: number;
+}
+
 export interface DailySummary {
   program_start: string;
   days: number;
   today_weight_kg: number | null;
   latest_weight_kg: number | null;
   latest_weight_date: string | null;
+  morning_average_7d_kg: number | null;
+  morning_average_7d_count: number;
+  weight_stale: boolean;
+  scale_sync: { attempted_at: string; succeeded_at: string | null; error: string | null } | null;
+  scale_sync_stale: boolean;
+  last_weigh_in: WeighIn | null;
   today_kcal_in: number | null;
   today_kcal_out: number | null;
   today_deficit_kcal: number | null;
@@ -17,6 +31,8 @@ export interface DailySummary {
 
 export interface DailyPoint {
   date: string;
+  morning_average_7d_kg: number | null;
+  morning_average_7d_count: number;
   weight_kg: number | null;
   kcal_in: number | null;
   kcal_out: number | null;
@@ -77,6 +93,8 @@ export interface OuraDay {
 
 export interface DailyDetail {
   date: string;
+  weigh_ins: WeighIn[];
+  morning_weight_kg: number | null;
   daily: (Record<string, unknown> & { scale_json?: string | null }) | null;
   oura: OuraDay | null;
   garmin: GarminDay | null;

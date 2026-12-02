@@ -1,0 +1,125 @@
+{
+    "result": {
+        "currentPageStartRowKey": "YmVkYTY1MzczZmFlYWMyYWZjNGYxNzQ3MjEyOF85MjIzMzcwMjQwNjIxNDQ2NjE4XzdfMTAz",
+        "datas": [
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "76.80g",
+                "eventName": "weight",
+                "eventTime": 1796233329189,
+                "eventTimeStr": "2026-12-02 17:42:09:189",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.20g",
+                "eventName": "weight",
+                "eventTime": 1796189780502,
+                "eventTimeStr": "2026-12-02 05:36:20:502",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.20g",
+                "eventName": "weight",
+                "eventTime": 1796189780128,
+                "eventTimeStr": "2026-12-02 05:36:20:128",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "76.80g",
+                "eventName": "weight",
+                "eventTime": 1796142104878,
+                "eventTimeStr": "2026-12-01 16:21:44:878",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.40g",
+                "eventName": "weight",
+                "eventTime": 1796103816019,
+                "eventTimeStr": "2026-12-01 05:43:36:019",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.30g",
+                "eventName": "weight",
+                "eventTime": 1796059685193,
+                "eventTimeStr": "2026-11-30 17:28:05:193",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.80g",
+                "eventName": "weight",
+                "eventTime": 1796016920955,
+                "eventTimeStr": "2026-11-30 05:35:20:955",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.90g",
+                "eventName": "weight",
+                "eventTime": 1795973011112,
+                "eventTimeStr": "2026-11-29 17:23:31:112",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "78.20g",
+                "eventName": "weight",
+                "eventTime": 1795854179651,
+                "eventTimeStr": "2026-11-28 08:22:59:651",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            },
+            {
+                "devId": "82127471f4cfa2caeaf3",
+                "eventDetail": "77.50g",
+                "eventName": "weight",
+                "eventTime": 1795799453850,
+                "eventTimeStr": "2026-11-27 17:10:53:850",
+                "eventType": "Report",
+                "rawValue": false,
+                "requestFrom": "device itself",
+                "sourceDetail": ""
+            }
+        ],
+        "devId": "82127471f4cfa2caeaf3",
+        "docType": 1,
+        "hasNext": true,
+        "nextPageStartRowKey": "YmVkYTY1MzczZmFlYWMyYWZjNGYxNzQ3MjEyOF85MjIzMzcwMjQxMDk2OTg1MjYwXzdfMTAz",
+        "totalCount": 0
+    },
+    "t": 1796244352348,
+    "success": true,
+    "status": "ok"
+}

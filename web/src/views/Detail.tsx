@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { Card } from "../components/Card";
-import { getDetail } from "../services/api";
+import { SkeletonCard } from "../components/Skeleton";
 import { todayISO } from "../services/dates";
-import type { DailyDetail } from "../services/types";
+import { useDetail } from "../services/queries";
 
 type Row = [string, string] | [string, string, string];
 
@@ -46,8 +45,15 @@ function ScaleCard({ scaleJson }: { scaleJson: string | null | undefined }) {
     (p) => p.value !== null && p.value !== undefined && p.value !== 0 && p.value !== "",
   );
   if (!props.length && s.weight_kg === undefined) return null;
+  const readTime = s.read_at ? new Date(s.read_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
   return (
-    <Card title={`Scale (read ${s.read_at ?? ""})`}>
+    <Card
+      title={
+        <span>
+          Scale <span className="source-badge scale">⚖️ Cleverio {readTime && `· ${readTime}`}</span>
+        </span>
+      }
+    >
       {s.weight_kg !== undefined && s.weight_kg !== null && (
         <div className="kv">
           <div className="k">Weight</div>
@@ -64,34 +70,83 @@ function ScaleCard({ scaleJson }: { scaleJson: string | null | undefined }) {
   );
 }
 
+function fmtDate(iso: string): string {
+  const d = new Date(iso + "T12:00");
+  return d.toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
+
+function shiftDate(iso: string, days: number): string {
+  const d = new Date(iso + "T12:00");
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 export function Detail() {
   const { date: dateParam } = useParams<{ date: string }>();
+  const nav = useNavigate();
   const date = dateParam ?? todayISO();
-  const [det, setDet] = useState<DailyDetail | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const q = useDetail(date);
 
-  useEffect(() => {
-    getDetail(date).then(setDet).catch((e) => setErr((e as Error).message));
-  }, [date]);
+  const today = todayISO();
+  const prev = shiftDate(date, -1);
+  const next = shiftDate(date, 1);
+  const isToday = date === today;
 
-  if (err) {
+  if (q.error) {
     return (
       <>
         <Link className="muted" to="/">← back</Link>
-        <h1>{date}</h1>
-        <Card>Error: {err}</Card>
+        <h1>{fmtDate(date)}</h1>
+        <Card>Error: {(q.error as Error).message}</Card>
       </>
     );
   }
-  if (!det) return <h1>{date}</h1>;
 
+  if (q.isLoading || !q.data) {
+    return (
+      <>
+        <Link className="muted" to="/">← back</Link>
+        <h1>{fmtDate(date)}</h1>
+        <SkeletonCard />
+        <SkeletonCard />
+      </>
+    );
+  }
+
+  const det = q.data;
   const mealTotal = det.meals.reduce((s, m) => s + (m.kcal ?? 0), 0);
   const workoutTotal = det.workouts.reduce((s, w) => s + (w.kcal_burn ?? 0), 0);
 
   return (
     <>
       <Link className="muted" to="/">← back</Link>
-      <h1>{date}</h1>
+      <div className="detail-header">
+        <h1>{fmtDate(date)}</h1>
+        <div className="date-nav">
+          <button
+            type="button"
+            className="ghost small"
+            onClick={() => nav(`/detail/${prev}`)}
+            aria-label="Previous day"
+          >
+            ← {prev.slice(5)}
+          </button>
+          {!isToday && (
+            <button
+              type="button"
+              className="ghost small"
+              onClick={() => nav(`/detail/${next}`)}
+              aria-label="Next day"
+            >
+              {next.slice(5)} →
+            </button>
+          )}
+        </div>
+      </div>
 
       <Card title="Daily rollup">
         <KVList
@@ -105,28 +160,28 @@ export function Detail() {
         />
       </Card>
 
+      <Card title="Weigh-ins">
+        <div className="muted">Morning baseline: {det.morning_weight_kg != null ? `${det.morning_weight_kg} kg` : "none recorded"} · first before noon, Stockholm time</div>
+        {det.weigh_ins?.map((w) => (
+          <div className="kv" key={w.id}>
+            <div className="k">{w.measured_at
+              ? new Date(w.measured_at).toLocaleTimeString("en-GB", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" })
+              : "Time unknown"} · {w.source}</div>
+            <div className="v">{w.weight_kg} kg</div>
+          </div>
+        ))}
+      </Card>
+
       <ScaleCard scaleJson={det.daily?.scale_json as string | null | undefined} />
 
-      {det.garmin && (
-        <Card title="Garmin">
-          <KVList
-            obj={det.garmin}
-            rows={[
-              ["body_battery", "Body Battery"],
-              ["sleep_score", "Sleep score"],
-              ["hrv_ms", "HRV", " ms"],
-              ["resting_hr", "Resting HR", " bpm"],
-              ["stress_avg", "Stress avg"],
-              ["steps", "Steps"],
-              ["total_burn", "Total burn", " kcal"],
-              ["active_burn", "Active burn", " kcal"],
-            ]}
-          />
-        </Card>
-      )}
-
       {det.oura && (
-        <Card title="Oura">
+        <Card
+          title={
+            <span>
+              <span className="source-badge oura">◯ Oura ring</span>
+            </span>
+          }
+        >
           <KVList
             obj={det.oura}
             rows={[
@@ -152,12 +207,38 @@ export function Detail() {
         </Card>
       )}
 
+      {det.garmin && (
+        <Card
+          title={
+            <span>
+              <span className="source-badge garmin">⌚ Garmin watch</span>
+            </span>
+          }
+        >
+          <KVList
+            obj={det.garmin}
+            rows={[
+              ["body_battery", "Body Battery"],
+              ["sleep_score", "Sleep score"],
+              ["hrv_ms", "HRV", " ms"],
+              ["resting_hr", "Resting HR", " bpm"],
+              ["stress_avg", "Stress avg"],
+              ["steps", "Steps"],
+              ["total_burn", "Total burn", " kcal"],
+              ["active_burn", "Active burn", " kcal"],
+            ]}
+          />
+        </Card>
+      )}
+
       <Card title={`Meals — ${mealTotal} kcal`}>
         {det.meals.length ? (
           det.meals.map((m) => (
             <div key={m.id} className="meal-row">
               <div>
-                <div>{m.category} — {m.raw_text ?? ""}</div>
+                <div>
+                  <strong>{m.category}</strong> — {m.raw_text ?? ""}
+                </div>
                 <div className="muted">
                   {m.source === "pending"
                     ? "⏳ estimating…"
@@ -177,7 +258,7 @@ export function Detail() {
             <div key={w.id} className="meal-row">
               <div>
                 <div>
-                  {w.kind} · {w.duration_min} min
+                  <strong>{w.kind}</strong> · {w.duration_min} min
                   {w.kcal_burn ? ` · ${w.kcal_burn} kcal` : ""}
                   {w.avg_hr ? ` · ${w.avg_hr} bpm` : ""}
                 </div>

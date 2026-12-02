@@ -48,16 +48,26 @@ export function WeightChart({ data, height = 140 }: Props) {
         <Tooltip
           contentStyle={{ background: "#0b1220", border: `1px solid ${GRID}`, borderRadius: 8 }}
           labelStyle={{ color: "#9ca3af" }}
-          formatter={(v) => [`${v} kg`, "Weight"]}
+          formatter={(v, name) => [`${v} kg`, name]}
         />
         <Line
           type="monotone"
           dataKey="weight_kg"
+          name="Morning"
           stroke={WEIGHT}
           strokeWidth={2}
           dot={{ r: 3, fill: WEIGHT }}
           activeDot={{ r: 5 }}
-          connectNulls
+          connectNulls={false}
+        />
+        <Line
+          type="monotone"
+          dataKey="morning_average_7d_kg"
+          name="7-day morning average"
+          stroke="#34d399"
+          strokeWidth={2}
+          dot={false}
+          connectNulls={false}
         />
       </LineChart>
     </ResponsiveContainer>

@@ -32,6 +32,7 @@ export const getDetail = (date: string) =>
 export const postWeight = (body: {
   date: string;
   weight_kg: number;
+  measured_at?: string;
   waist_cm?: number;
 }) =>
   request<{ ok: true }>("/weight", { method: "POST", body: JSON.stringify(body) });

@@ -15,6 +15,7 @@ router = APIRouter(prefix="/data", tags=["data"])
 EXPORT_VERSION = 1
 EXPORT_TABLES = [
     "daily",
+    "weigh_ins",
     "oura_raw",
     "garmin_raw",
     "meal_templates",
@@ -197,6 +198,8 @@ def import_json(
                     "workouts",
                     "meal_templates",
                     "daily",
+                    "weigh_ins",
+                    "garmin_raw",
                     "oura_raw",
                     "checkins",
                     "coach_notes",

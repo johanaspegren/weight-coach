@@ -13,6 +13,7 @@ export function LogWeightSheet({ open, onClose }: Props) {
   const [date, setDate] = useState(todayISO());
   const [kg, setKg] = useState("");
   const [waist, setWaist] = useState("");
+  const [time, setTime] = useState("");
   const logWeight = useLogWeight();
 
   useEffect(() => {
@@ -20,6 +21,7 @@ export function LogWeightSheet({ open, onClose }: Props) {
       setDate(todayISO());
       setKg("");
       setWaist("");
+      setTime("");
     }
   }, [open]);
 
@@ -27,6 +29,17 @@ export function LogWeightSheet({ open, onClose }: Props) {
     const w = parseFloat(kg);
     if (Number.isNaN(w)) return;
     const body: Parameters<typeof logWeight.mutate>[0] = { date, weight_kg: w };
+    if (time) {
+      // Convert an explicitly entered Stockholm wall time, independent of browser timezone.
+      const wall = Date.parse(`${date}T${time}:00Z`);
+      const formatter = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+      });
+      const shown = formatter.format(new Date(wall)).replace(" ", "T");
+      const offset = Date.parse(`${shown}Z`) - wall;
+      body.measured_at = new Date(wall - offset).toISOString();
+    }
     const wa = parseFloat(waist);
     if (!Number.isNaN(wa)) body.waist_cm = wa;
     logWeight.mutate(body, { onSuccess: onClose });
@@ -36,6 +49,9 @@ export function LogWeightSheet({ open, onClose }: Props) {
     <Sheet open={open} onClose={onClose} title="Log weight">
       <label>Date</label>
       <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      <label>Measurement time (Stockholm) — optional</label>
+      <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+      <div className="muted">Leave blank if unknown. Only timestamped pre-noon readings enter the morning trend.</div>
       <label>Weight (kg)</label>
       <input
         type="number"

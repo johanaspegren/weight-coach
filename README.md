@@ -214,6 +214,47 @@ Bookmark on the phone: `https://hallway-server.tail7bd556.ts.net:8443/` → Chro
 | `DISCORD_TOKEN`, `DISCORD_USER_ID`, `DISCORD_GUILD_ID`                 | Discord bot                                                                                 |
 | `CHECKIN_HOUR`, `CHECKIN_MINUTE`                                         | Time for the 23:00 DM/push                                                                  |
 
+## Weight readings and morning baseline
+
+Every newly captured weigh-in is stored in `weigh_ins` with source, original event
+identity, UTC measurement timestamp, and optional raw payload. Tuya polling is
+idempotent by event timestamp: identical weights at different times are retained.
+The cloud shadow still exposes only the latest event; this is not a historical
+backfill or a guarantee that every event between polls can be recovered.
+
+The dashboard and weight charts use the **earliest timestamped reading before
+12:00 Europe/Stockholm** for each date. This is a time-of-day heuristic, not an
+automatic workout classifier. Later readings remain visible on the day detail
+page and cannot replace an existing morning baseline. The seven-calendar-day
+morning average needs at least three observed mornings and a reading on the
+plotted date; missing dates are not interpolated. The compatibility field
+`daily.weight_kg` prefers the morning baseline, falling back to a recorded value
+when no morning exists; charts do not use that fallback.
+
+Migration preserves existing daily weights as `legacy` entries with unknown
+timestamps. They remain visible in day details but are not relabeled as morning
+measurements. No screenshot recovery data is imported automatically. Manual web
+logging accepts an optional Stockholm measurement time; leaving it blank records
+a date-only weight. API clients may supply a timezone-aware `measured_at` whose
+Stockholm date must agree with `date`.
+
+The dashboard separately shows the last recorded weigh-in and last successful
+Tuya poll. It warns after two calendar days without a morning reading, after
+20 minutes without a successful poll, and when the last poll failed. A successful
+poll does **not** imply a fresh measurement. These are dashboard warnings, not
+out-of-band notifications. JSON/CSV exports include `weigh_ins`.
+
+Before deploying, take a SQLite backup, update/build the web app, and restart all
+three services so they use the new migration and recording logic. Deploying does
+not remove the Tuya subscription dependency; LAN collection is a separate step.
+
+Tests (temporary databases only):
+
+```bash
+PYTHONPATH=api/src .venv/bin/python -m unittest discover -s api/tests -v
+npm --prefix web run build
+```
+
 ## Data export / import
 
 The PWA has a `Data` screen with:

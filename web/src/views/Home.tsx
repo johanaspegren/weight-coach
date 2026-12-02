@@ -34,10 +34,10 @@ export function Home() {
       {summary.isLoading || !s ? (
         <SkeletonCard />
       ) : (
-        <Card title="Weight">
+        <Card title="Morning weight">
           <StatRow>
             <Stat
-              label="Today"
+              label="Today · first before noon"
               value={s.today_weight_kg != null ? `${s.today_weight_kg} kg` : "—"}
             />
             <Stat
@@ -45,6 +45,26 @@ export function Home() {
               value={s.latest_weight_kg != null ? `${s.latest_weight_kg} kg` : "—"}
             />
           </StatRow>
+          <div className="muted" style={{ marginTop: 10 }}>
+            7-day morning average: {s.morning_average_7d_kg != null ? `${s.morning_average_7d_kg} kg` : "—"}
+            {` · ${s.morning_average_7d_count} mornings (minimum 3; today's reading required)`}
+          </div>
+          {s.weight_stale && <p role="status">⚠ No recent morning weight. Check the scale connection; travel can also explain gaps.</p>}
+          {(s.scale_sync?.error || s.scale_sync_stale) && (
+            <p role="alert">⚠ Scale sync: {s.scale_sync?.error || "no successful poll in the last 20 minutes"}</p>
+          )}
+          <div className="muted" style={{ marginTop: 10 }}>
+            Last successful scale poll: {s.scale_sync?.succeeded_at
+              ? new Date(s.scale_sync.succeeded_at).toLocaleString("en-GB", { timeZone: "Europe/Stockholm" }) : "not recorded yet"}
+            {" · A successful poll does not imply a fresh weigh-in."}
+          </div>
+          <div className="muted" style={{ marginTop: 10 }}>
+            Last recorded weigh-in: {s.last_weigh_in
+              ? `${s.last_weigh_in.weight_kg} kg · ${s.last_weigh_in.measured_at
+                  ? new Date(s.last_weigh_in.measured_at).toLocaleString("en-GB", { timeZone: "Europe/Stockholm" })
+                  : `${s.last_weigh_in.date} (time unknown)`} · ${s.last_weigh_in.source}`
+              : "none timestamped yet"}
+          </div>
         </Card>
       )}
 
@@ -78,7 +98,7 @@ export function Home() {
               <Stat
                 label="Predicted vs actual"
                 value={`${(s.predicted_kg_lost * -1).toFixed(1)} kg`}
-                hint={`actual: ${s.actual_kg_change ?? "—"} kg`}
+                hint={`morning change: ${s.actual_kg_change ?? "—"} kg`}
               />
             </StatRow>
           </Card>
@@ -91,7 +111,7 @@ export function Home() {
         history.data && history.data.length > 0 && (
           <Card title="Last 7 days">
             <div className="chart-block">
-              <div className="chart-title">Weight (kg)</div>
+              <div className="chart-title">Morning weight + 7-day average (kg)</div>
               <WeightChart data={history.data} />
             </div>
             <div className="chart-block">

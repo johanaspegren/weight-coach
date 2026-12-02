@@ -36,6 +36,7 @@ from discord.ext import tasks
 
 from .config import settings
 from .db import connect, migrate
+from .weights import record_weight
 from .providers import estimator
 from .routes.meals import _resum_daily_kcal_in
 from .routes.workouts import _refresh_kcal_out_if_no_oura
@@ -110,16 +111,9 @@ def _summary() -> dict:
 
 def _upsert_weight(day: str, kg: float, waist_cm: float | None) -> None:
     with connect() as c:
-        c.execute(
-            """
-            INSERT INTO daily (date, weight_kg, waist_cm)
-            VALUES (?, ?, ?)
-            ON CONFLICT(date) DO UPDATE SET
-                weight_kg = excluded.weight_kg,
-                waist_cm = COALESCE(excluded.waist_cm, daily.waist_cm)
-            """,
-            (day, kg, waist_cm),
-        )
+        record_weight(c, day=day, weight_kg=kg, source='discord',
+                      measured_at=datetime.now(TZ) if day == _today_iso() else None)
+        c.execute("UPDATE daily SET waist_cm = COALESCE(?, waist_cm) WHERE date = ?", (waist_cm, day))
 
 
 def _insert_workout(day: str, kind: str, minutes: int, kcal: int | None, notes: str | None) -> None:

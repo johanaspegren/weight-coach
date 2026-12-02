@@ -1,0 +1,145 @@
+{
+  "app": "weight-coach",
+  "export_version": 1,
+  "created_at": "2026-08-26T05:22:45.723730+00:00",
+  "tables": {
+    "daily": {
+      "columns": [
+        "date",
+        "weight_kg",
+        "waist_cm",
+        "kcal_in_est",
+        "kcal_out_est",
+        "deficit_kcal",
+        "notes",
+        "scale_json"
+      ],
+      "primary_key": [
+        "date"
+      ],
+      "rows": 31
+    },
+    "oura_raw": {
+      "columns": [
+        "date",
+        "readiness",
+        "sleep_score",
+        "hrv_avg",
+        "total_burn",
+        "active_burn",
+        "workouts_json",
+        "stress_high_min",
+        "recovery_high_min",
+        "resilience_level",
+        "vo2_max",
+        "tags_json",
+        "fetched_at"
+      ],
+      "primary_key": [
+        "date"
+      ],
+      "rows": 9
+    },
+    "garmin_raw": {
+      "columns": [
+        "date",
+        "body_battery",
+        "sleep_score",
+        "hrv_ms",
+        "resting_hr",
+        "stress_avg",
+        "total_burn",
+        "active_burn",
+        "steps",
+        "workouts_json",
+        "fetched_at"
+      ],
+      "primary_key": [
+        "date"
+      ],
+      "rows": 30
+    },
+    "meal_templates": {
+      "columns": [
+        "id",
+        "signature",
+        "display_name",
+        "kcal",
+        "protein_g",
+        "carbs_g",
+        "fat_g",
+        "food_groups",
+        "day_type",
+        "occurrences",
+        "last_seen"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "rows": 57
+    },
+    "meals": {
+      "columns": [
+        "id",
+        "date",
+        "source",
+        "category",
+        "raw_text",
+        "parsed_json",
+        "kcal",
+        "protein_g",
+        "carbs_g",
+        "fat_g",
+        "food_groups",
+        "template_id",
+        "created_at"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "rows": 57
+    },
+    "checkins": {
+      "columns": [
+        "date",
+        "transcript",
+        "summary",
+        "tomorrow_plan",
+        "created_at"
+      ],
+      "primary_key": [
+        "date"
+      ],
+      "rows": 0
+    },
+    "coach_notes": {
+      "columns": [
+        "week_ending",
+        "summary",
+        "adjustments_json",
+        "created_at"
+      ],
+      "primary_key": [
+        "week_ending"
+      ],
+      "rows": 0
+    },
+    "workouts": {
+      "columns": [
+        "id",
+        "date",
+        "source",
+        "kind",
+        "duration_min",
+        "kcal_burn",
+        "avg_hr",
+        "notes",
+        "created_at"
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "rows": 9
+    }
+  }
+}

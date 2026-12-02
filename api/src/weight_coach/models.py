@@ -1,9 +1,10 @@
 from datetime import date
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 
 class WeightIn(BaseModel):
     date: date
+    measured_at: AwareDatetime | None = None
     weight_kg: float = Field(gt=20, lt=300)
     waist_cm: float | None = Field(default=None, gt=30, lt=200)
 

@@ -1,0 +1,112 @@
+{
+  "source": "downloaded_data/smartlife-recovery/readings-grouped.csv",
+  "distinct_readings": 146,
+  "observed_days": 102,
+  "morning_days": 93,
+  "first_record": [
+    "2026-07-27T23:08:00",
+    84.0
+  ],
+  "last_record": [
+    "2026-12-02T18:42:00",
+    76.8
+  ],
+  "months": [
+    {
+      "month": "2026-07",
+      "morning_days": 4,
+      "morning_mean_kg": 81.45,
+      "all_day_median_mean_kg": 81.96000000000001,
+      "observed_days": 5
+    },
+    {
+      "month": "2026-08",
+      "morning_days": 24,
+      "morning_mean_kg": 80.89999999999999,
+      "all_day_median_mean_kg": 80.825,
+      "observed_days": 24
+    },
+    {
+      "month": "2026-09",
+      "morning_days": 27,
+      "morning_mean_kg": 80.17037037037036,
+      "all_day_median_mean_kg": 80.075,
+      "observed_days": 28
+    },
+    {
+      "month": "2026-10",
+      "morning_days": 24,
+      "morning_mean_kg": 79.225,
+      "all_day_median_mean_kg": 79.04821428571428,
+      "observed_days": 28
+    },
+    {
+      "month": "2026-11",
+      "morning_days": 12,
+      "morning_mean_kg": 78.21666666666667,
+      "all_day_median_mean_kg": 78.00333333333333,
+      "observed_days": 15
+    },
+    {
+      "month": "2026-12",
+      "morning_days": 2,
+      "morning_mean_kg": 77.30000000000001,
+      "all_day_median_mean_kg": 77.05,
+      "observed_days": 2
+    }
+  ],
+  "periods": {
+    "August": {
+      "morning_days": 24,
+      "mean_kg": 80.89999999999999,
+      "slope_kg_week": -0.18454889249054915
+    },
+    "September": {
+      "morning_days": 27,
+      "mean_kg": 80.17037037037036,
+      "slope_kg_week": -0.05775052982136331
+    },
+    "October": {
+      "morning_days": 24,
+      "mean_kg": 79.225,
+      "slope_kg_week": -0.23338023719954992
+    },
+    "November": {
+      "morning_days": 12,
+      "mean_kg": 78.21666666666667,
+      "slope_kg_week": -0.3781244622884894
+    },
+    "Aug4_to_Dec2": {
+      "morning_days": 89,
+      "mean_kg": 79.78426966292135,
+      "slope_kg_week": -0.2122626381555637
+    },
+    "first_7_calendar_days": {
+      "morning_days": 4,
+      "mean_kg": 81.45,
+      "slope_kg_week": -3.080000000000149
+    },
+    "Aug4_to_Aug10": {
+      "morning_days": 7,
+      "mean_kg": 81.21428571428571,
+      "slope_kg_week": -0.42499999999997456
+    },
+    "last_7_calendar_days": {
+      "morning_days": 6,
+      "mean_kg": 77.7,
+      "slope_kg_week": -0.7499999999999759
+    }
+  },
+  "paired_am_pm": {
+    "days": 41,
+    "mean_evening_minus_morning_kg": -0.5902439024390255,
+    "median_evening_minus_morning_kg": -0.5999999999999943,
+    "evening_lighter_days": 38
+  },
+  "caveats": [
+    "OCR-derived; year 2026 supplied based on context.",
+    "Morning = earliest reading before noon; evening = latest at or after 15:00.",
+    "Seven-calendar-day trend requires >=3 morning observations; gaps not interpolated.",
+    "July and December are partial months. No causal attribution or body-fat inference."
+  ]
+}

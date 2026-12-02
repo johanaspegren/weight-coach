@@ -1,0 +1,58 @@
+id,signature,display_name,kcal,protein_g,carbs_g,fat_g,food_groups,day_type,occurrences,last_seen
+1,chicken inches subway teriyaki,"Subway, 6 inches, Chicken Teriyaki",400,25.0,35.0,8.0,"protein, grain, veg, other",any,1,2026-07-27T16:28:04.518094
+2,feta med och ost tomat ungspannkaka,Ungspannkaka med tomat och feta-ost,700,,,,"veg,dairy",any,1,2026-07-27T21:37:50.675749
+3,buffe libanesisk,Libanesisk buffe,600,,,,,any,1,2026-07-28T12:36:09.628907
+4,bit vetekrans,"Vetekrans, 1 bit",200,20.0,30.0,5.0,"protein, grain",any,1,2026-07-28T18:37:09.080668
+5,gurka isbergssallad lax tomat ungsbakad,"Isbergssallad, tomat, gurka, ungsbakad lax",400,,,,"veg,grain,fat",any,1,2026-07-28T18:38:44.964271
+6,and eggs lettuce omelett on onion three tomatoe,"Omelett on three eggs, onion, lettuce and tomatoe",390,20.0,,,,any,1,2026-07-29T11:32:23.051903
+7,and aome beeer chicken glass lettuce sallad small tsaziki,"Chicken and sallad (lettuce) aome tsaziki, a small glass o beeer",450,,,,,any,1,2026-07-29T17:53:35.778692
+8,salmon,Salmon ,800,60.0,65.0,30.0,,any,1,2026-07-30T17:21:17.222557
+9,150g and little of root sallad salmon vinegar,"salmon, and 150g of root sallad, a little vinegar",320,24.0,22.0,13.0,,any,1,2026-07-30T17:24:39.476768
+10,wienerbröd,Wienerbröd,350,,,,,any,1,2026-07-30T19:30:55.656560
+11,crisp finn keso tomatoes,"Keso, finn crisp, tomatoes",200,25.0,,,,any,1,2026-07-30T19:32:23.464955
+12,med och råkost sallad tomat ägg,"3 ägg, sallad med råkost och tomat",280,20.0,15.0,15.0,,any,1,2026-07-31T10:48:42.374417
+13,bolagsmiddag,bolagsmiddag,1000,50.0,40.0,50.0,,any,1,2026-07-31T22:50:21.802407
+14,brunch sallad salmon sausage tuna,"Brunch, tuna, sausage, salmon, sallad",500,,,,,any,1,2026-08-01T20:37:36.062181
+15,planksteak,planksteak,500,,,,,any,1,2026-08-01T20:39:56.157559
+16,and avocado egg sallad salmon tomatoes tuna,"tuna, 1 egg, sallad, tomatoes, salmon and avocado",400,,,,,any,1,2026-08-02T21:58:43.533638
+17,90 and kabanoss lot meat sauerkraut,3 kabanoss (90% meat) and sauerkraut (a lot),500,,,,,any,1,2026-08-02T22:00:13.121920
+18,picadelly,Picadelly,500,25.0,,,,any,1,2026-08-03T16:31:09.292360
+19,of scopes sorbet two,Two scopes of sorbet,200,,,,,any,1,2026-08-03T16:32:12.622782
+20,alcoholfree beer cheese dressing hamburger leetuce no no tomatoe,"2 hamburger, no dressing, no cheese, leetuce, tomatoe, alcoholfree beer",850,55.0,,,,any,1,2026-08-04T18:07:08.943951
+21,instead rice salad with yakinuki,Yakinuki with salad instead o rice,370,30.0,,,,any,1,2026-08-04T18:08:54.275513
+22,bitar sushi,"sushi, 8 bitar",430,30.0,,,,any,1,2026-08-05T18:00:23.166667
+23,taco,taco,700,40.0,,,,any,1,2026-08-05T18:02:27.965106
+24,er finncrisp makrillfil på,Makrillfiléer på FInncrisp,800,65.0,,,,any,1,2026-08-06T14:49:01.160045
+25,lettuce with yakinuki,Yakinuki with lettuce,400,40.0,,,,any,1,2026-08-06T18:43:47.305504
+26,en köttgryta med potatis,Köttgryta med en potatis,500,35.0,,,,any,1,2026-08-08T11:32:26.956585
+27,and carrots eggs firied omelette on onion,"Omelette on 4 eggs, firied onion and carrots",500,30.0,,,,any,1,2026-08-08T11:34:30.104848
+28,rolls yakinuki,Yakinuki rolls,800,35.0,,,,any,1,2026-08-09T10:56:13.134264
+29,and hamburger meat only sauerkraut,Hamburger (only meat) and sauerkraut,520,50.0,,,,any,1,2026-08-09T10:57:47.455579
+30,kebab pita,Kebab w pita,700,30.0,,,,any,1,2026-08-10T21:47:35.006221
+31,chicken curry modest plenty rice vegetables,"Chicken curry, modest rice, plenty vegetables",700,35.0,,,,any,1,2026-08-10T21:48:35.748305
+32,ceasrasalad,Ceasrasalad,700,55.0,,,,any,1,2026-08-11T17:20:26.192507
+33,and chili one pepparrot potatoe schnitzsel small some souce sweet,"Schnitzsel (1 small) some pepparrot and sweet-chili souce, one potatoe",460,30.0,,,,any,1,2026-08-11T17:21:58.377404
+34,havreringar kvarg,Kvarg + havreringar,250,25.0,,,,any,1,2026-08-11T17:23:32.453543
+35,cheesburger dbl hamburger mcdonalds,McDonalds hamburger + dbl cheesburger,721,40.0,,,,any,1,2026-08-13T16:03:18.460230
+36,charkbricka vitlöksbröd,Charkbricka + vitlöksbröd,700,35.0,,,,any,1,2026-08-13T16:04:08.645251
+37,chicken in pita salad,Chicken + salad in pita,600,40.0,,,,any,1,2026-08-13T16:04:51.413666
+38,köttfärssås och spaghetti,Spaghetti och köttfärssås,700,30.0,,,,any,1,2026-08-18T19:56:05.689668
+39,bacon chicken huge salad turkey,huge salad + chicken + turkey bacon,500,55.0,,,,any,1,2026-08-18T19:56:36.913085
+40,chicken no pita salad sauce,"chicken pita, salad, no sauce",500,40.0,,,,any,1,2026-08-18T19:57:00.983294
+41,lots no of pita pulled salad sauce turkey,"pulled turkey pita, lots of salad, no sauce",500,40.0,,,,any,1,2026-08-18T19:57:19.752607
+42,chicken dal mix tikka,Chicken Tikka + Mix Dal,550,50.0,,,,any,1,2026-08-18T19:58:07.314514
+43,sallad salmon smoked,"Smoked salmon, sallad",350,30.0,,,,any,1,2026-08-18T19:59:19.748962
+44,havrerullar kvarg med,Kvarg med havrerullar,130,21.0,,,,any,1,2026-08-18T20:00:24.715317
+45,indisk köttgryta med och pumpa vegetables,Indisk köttgryta och vegetables med pumpa,,,,,,any,1,2026-08-19T10:52:31.156296
+46,chicken little sallad with,"Sallad, with a little chicken",,,,,,any,1,2026-08-19T16:33:08.535563
+47,pasta sauce shrimp some tomato,Pasta + tomato sauce + some shrimp,550,25.0,,,,any,1,2026-08-21T05:18:11.242258
+48,falukorv lettuce spaghetti,Falukorv + spaghetti + lettuce,700,30.0,,,,any,1,2026-08-21T05:18:39.807913
+49,lunch salad,Salad lunch,400,20.0,,,,any,1,2026-08-24T05:48:42.295161
+50,klyftpotatis oxfile,Oxfile m klyftpotatis,800,45.0,,,,any,1,2026-08-24T05:49:18.250168
+51,filmjölk flingor,Filmjölk o flingor,350,12.0,,,,any,1,2026-08-24T05:49:51.070517
+52,pita salmon,Salmon pita,650,35.0,,,,any,1,2026-08-24T05:50:13.565611
+53,8pieces aka maki rolls salmon shrimp sushi tuna,"Sushi, AKA 8pieces, 2 salmon, 1 tuna, 1 shrimp, 5 Maki rolls",450,23.0,,,,any,1,2026-08-25T07:34:29.888562
+54,150 knäckemackor lax mango med onion ost sallad tomat varmrökt,"Sallad, varmrökt lax 150, mango, tomat, onion. 3 knäckemackor med ost",820,54.0,,,,any,1,2026-08-25T07:35:35.746260
+55,bowl hawaiian poke salmon,"Poke bowl, Hawaiian salmon",700,35.0,,,,any,1,2026-08-26T05:20:40.833580
+56,cheesburgers,2 cheesburgers,700,35.0,,,,any,1,2026-08-26T05:21:15.820233
+57,havrerullar kvarg,Kvarg + havrerullar,300,22.0,,,,any,1,2026-08-26T05:21:57.945887

@@ -17,6 +17,26 @@ CREATE TABLE IF NOT EXISTS daily (
     scale_json TEXT
 );
 
+CREATE TABLE IF NOT EXISTS sync_status (
+    source TEXT PRIMARY KEY,
+    attempted_at TEXT NOT NULL,
+    succeeded_at TEXT,
+    error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS weigh_ins (
+    id TEXT PRIMARY KEY,
+    source TEXT NOT NULL,
+    event_key TEXT NOT NULL,
+    date TEXT NOT NULL,
+    measured_at TEXT,               -- UTC ISO timestamp; NULL for date-only legacy/manual entries
+    weight_kg REAL NOT NULL CHECK(weight_kg > 20 AND weight_kg < 300),
+    raw_json TEXT,
+    created_at TEXT NOT NULL,
+    UNIQUE(source, event_key)
+);
+CREATE INDEX IF NOT EXISTS idx_weigh_ins_date ON weigh_ins(date, measured_at);
+
 CREATE TABLE IF NOT EXISTS garmin_raw (
     date TEXT PRIMARY KEY,
     body_battery INTEGER,       -- 0..100 (max of the day)
@@ -159,6 +179,16 @@ def migrate() -> None:
     with connect() as c:
         c.executescript(SCHEMA)
         _add_missing_columns(c)
+        # Preserve old daily values without inventing measurement timestamps.
+        c.execute("""
+            INSERT OR IGNORE INTO weigh_ins
+                (id, source, event_key, date, weight_kg, raw_json, created_at)
+            SELECT 'legacy:' || date, 'legacy', date, date, weight_kg, scale_json,
+                   strftime('%Y-%m-%dT%H:%M:%f+00:00', 'now')
+            FROM daily
+            WHERE weight_kg IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM weigh_ins w WHERE w.date = daily.date)
+        """)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-from datetime import datetime
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from ..db import connect
 from ..models import WeightIn
+from ..weights import record_weight
 
 router = APIRouter(prefix="/weight", tags=["weight"])
 
@@ -11,14 +11,9 @@ router = APIRouter(prefix="/weight", tags=["weight"])
 def add_weight(entry: WeightIn):
     d = entry.date.isoformat()
     with connect() as c:
-        c.execute(
-            """
-            INSERT INTO daily (date, weight_kg, waist_cm)
-            VALUES (?, ?, ?)
-            ON CONFLICT(date) DO UPDATE SET
-                weight_kg = excluded.weight_kg,
-                waist_cm = COALESCE(excluded.waist_cm, daily.waist_cm)
-            """,
-            (d, entry.weight_kg, entry.waist_cm),
-        )
+        try:
+            record_weight(c, day=d, weight_kg=entry.weight_kg, source='manual', measured_at=entry.measured_at)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        c.execute("UPDATE daily SET waist_cm = COALESCE(?, waist_cm) WHERE date = ?", (entry.waist_cm, d))
     return {"ok": True, "date": d}
