@@ -222,8 +222,9 @@ idempotent by event timestamp: identical weights at different times are retained
 The cloud shadow still exposes only the latest event; this is not a historical
 backfill or a guarantee that every event between polls can be recovered.
 
-The dashboard and weight charts use the **earliest timestamped reading before
-12:00 Europe/Stockholm** for each date. This is a time-of-day heuristic, not an
+The dashboard and weight charts use the **earliest timestamped reading between
+04:00 and 12:00 Europe/Stockholm** for each date (`MORNING_START_HOUR`, default 4,
+so a reading just after midnight does not become that day's morning weight). This is a time-of-day heuristic, not an
 automatic workout classifier. Later readings remain visible on the day detail
 page and cannot replace an existing morning baseline. The seven-calendar-day
 morning average needs at least three observed mornings and a reading on the
@@ -238,15 +239,36 @@ logging accepts an optional Stockholm measurement time; leaving it blank records
 a date-only weight. API clients may supply a timezone-aware `measured_at` whose
 Stockholm date must agree with `date`.
 
-The dashboard separately shows the last recorded weigh-in and last successful
-Tuya poll. It warns after two calendar days without a morning reading, after
-20 minutes without a successful poll, and when the last poll failed. A successful
-poll does **not** imply a fresh measurement. These are dashboard warnings, not
+The dashboard separately shows the last recorded weigh-in and the last scale
+contact (Tuya poll or scale-sniffer heartbeat, whichever is freshest). It warns
+after two calendar days without a morning reading, after 20 minutes without
+scale contact, and when the last contact reported an error. Contact does **not**
+imply a fresh measurement. These are dashboard warnings, not
 out-of-band notifications. JSON/CSV exports include `weigh_ins`.
 
 Before deploying, take a SQLite backup, update/build the web app, and restart all
-three services so they use the new migration and recording logic. Deploying does
-not remove the Tuya subscription dependency; LAN collection is a separate step.
+three services so they use the new migration and recording logic. 
+### LAN scale reader (scale-sniffer)
+
+A Raspberry Pi Zero W (`scale-sniffer`) listens to the serial line between the
+scale's own chip and its TYWE3S Wi-Fi module (Tuya MCU protocol, 9600 baud). DP103
+is the weight in 0.1 kg and DP108 is the impedance in ohm (only measured barefoot).
+For each reading it calls:
+
+- `POST /weight` with `{date, weight_kg, measured_at, impedance, source: "scale-sniffer"}`.
+  For automated sources, `event_key` defaults to `measured_at`, so retries are
+  idempotent. Impedance goes into `raw_json`. The sources `legacy`, `tuya` and
+  `discord` are reserved.
+- `POST /scale/heartbeat` every 5 minutes, which counts as scale contact.
+
+The Discord bot DMs after every new automatic reading (scale-sniffer/tuya), with
+the impedance and whether the reading counts as the morning weight. `GET
+/weight/history?days=N` lists the timestamped weigh-ins.
+
+Tuya cloud polling is disabled by commenting out `TUYA_DEVICE_ID` in `.env`. The
+scale itself must stay paired in the Smart Life app, because it only sends its
+reading once the Wi-Fi module reports a cloud connection. Reader code, wiring and
+protocol notes are in the separate `scale-sniffer` project.
 
 Tests (temporary databases only):
 
