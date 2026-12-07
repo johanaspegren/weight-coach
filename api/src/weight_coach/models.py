@@ -7,6 +7,11 @@ class WeightIn(BaseModel):
     measured_at: AwareDatetime | None = None
     weight_kg: float = Field(gt=20, lt=300)
     waist_cm: float | None = Field(default=None, gt=30, lt=200)
+    # Automated clients (scale-sniffer): retries are de-duplicated on (source, event_key);
+    # event_key defaults to measured_at when a source is given.
+    source: str | None = Field(default=None, pattern=r"^[a-z0-9][a-z0-9-]{0,39}$")
+    event_key: str | None = Field(default=None, max_length=100)
+    impedance: int | None = Field(default=None, ge=0, le=5000)  # ohm, body-fat measurement
 
 
 class CheckinIn(BaseModel):

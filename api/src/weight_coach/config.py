@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     checkin_hour: int = 23
     checkin_minute: int = 0
 
+    # Morning weight = first reading from this local hour until 12:00.
+    morning_start_hour: int = 4
+
     program_start: str = "2026-07-27"
     maintenance_kcal: int = 2500
     bmr_kcal: int = 1700

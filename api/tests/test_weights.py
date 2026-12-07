@@ -58,12 +58,18 @@ class WeightTests(unittest.TestCase):
             self.assertEqual(c.execute('SELECT count(*) FROM weigh_ins').fetchone()[0], 2)
 
     def test_local_date_and_dst(self):
+        # UTC date differs from the Stockholm date (summer +2, winter +1)
         self.add('2026-08-09T23:30:00+00:00', 80)
         self.add('2026-12-01T23:30:00+00:00', 79)
+        # 04:30 local in summer / winter -> morning readings on the local date
+        self.add('2026-08-10T02:30:00+00:00', 80)
+        self.add('2026-12-02T03:30:00+00:00', 79)
         with connect() as c:
+            dates = {r[0] for r in c.execute('SELECT date FROM weigh_ins')}
+            self.assertEqual(dates, {'2026-08-10', '2026-12-02'})
             readings = morning_readings(c)
-            self.assertIn('2026-08-10', readings)
-            self.assertIn('2026-12-02', readings)
+            self.assertEqual(readings['2026-08-10']['measured_at'][:16], '2026-08-10T02:30')
+            self.assertEqual(readings['2026-12-02']['measured_at'][:16], '2026-12-02T03:30')
 
     def test_evening_only_is_not_morning(self):
         self.add('2026-08-10T18:30:00+02:00', 80)

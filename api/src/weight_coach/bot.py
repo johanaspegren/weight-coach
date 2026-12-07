@@ -10,6 +10,8 @@ Slash commands:
   /status
   /log <freetext>
 
+Also DMs the user after each new automatic scale reading (scale_notify loop).
+
 Meal logs get parsed by the estimator; the bot posts the numbers with
 Confirm / Edit buttons before writing.
 """
@@ -25,7 +27,7 @@ import asyncio
 import json
 import logging
 import ssl
-from datetime import datetime, date, timezone
+from datetime import datetime, date, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import aiohttp
@@ -36,7 +38,7 @@ from discord.ext import tasks
 
 from .config import settings
 from .db import connect, migrate
-from .weights import record_weight
+from .weights import TZ as WEIGHTS_TZ, morning_readings, record_weight
 from .providers import estimator
 from .routes.meals import _resum_daily_kcal_in
 from .routes.workouts import _refresh_kcal_out_if_no_oura
@@ -345,6 +347,85 @@ async def checkin_nudge():
             log.exception("Checkin DM failed")
 
 
+# ─────────────────────────── scale reading DMs ────────────────────────────────
+
+SCALE_NOTIFY_SOURCES = ("scale-sniffer", "tuya")  # automatic readings, not /weight typed by you
+SCALE_NOTIFY_MAX_AGE_H = 6  # never DM about old backlog (e.g. after downtime)
+
+
+def _impedance(raw_json: str | None):
+    if not raw_json:
+        return None
+    try:
+        raw = json.loads(raw_json)
+    except ValueError:
+        return None
+    if not isinstance(raw, dict):
+        return None
+    if raw.get("impedance") is not None:
+        return raw["impedance"]
+    for p in raw.get("properties") or []:  # Tuya shadow snapshot
+        if p.get("code") == "BR" and p.get("value"):
+            return p["value"]
+    return None
+
+
+def _scale_message(w, mornings: dict) -> str:
+    local = datetime.fromisoformat(w["measured_at"]).astimezone(WEIGHTS_TZ)
+    imp = _impedance(w["raw_json"])
+    lines = [f"⚖️ **Good reading: {w['weight_kg']:.1f} kg** at {local:%H:%M}"
+             + (f" · impedance {imp} Ω" if imp else "")]
+    morning = mornings.get(w["date"])
+    if morning and morning["id"] == w["id"]:
+        line = "🌅 Counted as today's morning weight"
+        earlier = [d for d in mornings if d < w["date"]]
+        if earlier:
+            prev_day = max(earlier)
+            line += f" ({w['weight_kg'] - mornings[prev_day]['weight_kg']:+.1f} kg vs {prev_day})"
+        lines.append(line)
+    elif morning:
+        lines.append(f"Today's morning weight stays at {morning['weight_kg']:.1f} kg")
+    else:
+        lines.append(f"Not a morning reading (morning = {settings.morning_start_hour:02d}:00–12:00)")
+    return "\n".join(lines)
+
+
+def _pending_scale_messages() -> list[tuple[str, str]]:
+    since = (datetime.now(timezone.utc) - timedelta(hours=SCALE_NOTIFY_MAX_AGE_H)).isoformat()
+    marks = ",".join("?" * len(SCALE_NOTIFY_SOURCES))
+    with connect() as c:
+        rows = c.execute(
+            f"SELECT * FROM weigh_ins WHERE discord_notified_at IS NULL AND measured_at IS NOT NULL "
+            f"AND source IN ({marks}) AND created_at >= ? ORDER BY measured_at",
+            (*SCALE_NOTIFY_SOURCES, since),
+        ).fetchall()
+        if not rows:
+            return []
+        mornings = morning_readings(c)
+        return [(r["id"], _scale_message(r, mornings)) for r in rows]
+
+
+def _mark_scale_notified(weigh_in_id: str) -> None:
+    with connect() as c:
+        c.execute("UPDATE weigh_ins SET discord_notified_at = ? WHERE id = ?",
+                  (datetime.now(timezone.utc).isoformat(), weigh_in_id))
+
+
+@tasks.loop(seconds=20)
+async def scale_notify():
+    try:
+        pending = await asyncio.to_thread(_pending_scale_messages)
+        if not pending:
+            return
+        user = await client.fetch_user(int(settings.discord_user_id))
+        for weigh_in_id, msg in pending:
+            await user.send(msg)
+            await asyncio.to_thread(_mark_scale_notified, weigh_in_id)
+            log.info("Scale DM sent for weigh-in %s", weigh_in_id)
+    except Exception:
+        log.exception("Scale reading DM failed")
+
+
 # ───────────────────────────────── boot ────────────────────────────────────────
 
 
@@ -366,6 +447,8 @@ async def on_ready():
         log.info("Synced commands globally (may take up to 1h to appear)")
     if not checkin_nudge.is_running():
         checkin_nudge.start()
+    if not scale_notify.is_running():
+        scale_notify.start()
 
 
 def main() -> None:

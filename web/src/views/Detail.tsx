@@ -161,7 +161,7 @@ export function Detail() {
       </Card>
 
       <Card title="Weigh-ins">
-        <div className="muted">Morning baseline: {det.morning_weight_kg != null ? `${det.morning_weight_kg} kg` : "none recorded"} · first before noon, Stockholm time</div>
+        <div className="muted">Morning baseline: {det.morning_weight_kg != null ? `${det.morning_weight_kg} kg` : "none recorded"} · first between 04:00 and 12:00, Stockholm time</div>
         {det.weigh_ins?.map((w) => (
           <div className="kv" key={w.id}>
             <div className="k">{w.measured_at

@@ -37,7 +37,7 @@ export function Home() {
         <Card title="Morning weight">
           <StatRow>
             <Stat
-              label="Today · first before noon"
+              label="Today · first 04–12"
               value={s.today_weight_kg != null ? `${s.today_weight_kg} kg` : "—"}
             />
             <Stat
@@ -51,12 +51,12 @@ export function Home() {
           </div>
           {s.weight_stale && <p role="status">⚠ No recent morning weight. Check the scale connection; travel can also explain gaps.</p>}
           {(s.scale_sync?.error || s.scale_sync_stale) && (
-            <p role="alert">⚠ Scale sync: {s.scale_sync?.error || "no successful poll in the last 20 minutes"}</p>
+            <p role="alert">⚠ Scale sync: {s.scale_sync?.error || "no contact from the scale reader in the last 20 minutes"}</p>
           )}
           <div className="muted" style={{ marginTop: 10 }}>
-            Last successful scale poll: {s.scale_sync?.succeeded_at
+            Last scale contact: {s.scale_sync?.succeeded_at
               ? new Date(s.scale_sync.succeeded_at).toLocaleString("en-GB", { timeZone: "Europe/Stockholm" }) : "not recorded yet"}
-            {" · A successful poll does not imply a fresh weigh-in."}
+            {" · Contact does not imply a fresh weigh-in."}
           </div>
           <div className="muted" style={{ marginTop: 10 }}>
             Last recorded weigh-in: {s.last_weigh_in

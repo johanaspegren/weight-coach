@@ -1,4 +1,6 @@
+import json
 import sqlite3
+from datetime import datetime, timezone
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -163,6 +165,7 @@ _COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("oura_raw", "vo2_max", "REAL"),
     ("oura_raw", "tags_json", "TEXT"),
     ("daily", "scale_json", "TEXT"),
+    ("weigh_ins", "discord_notified_at", "TEXT"),
 ]
 
 
@@ -175,10 +178,42 @@ def _add_missing_columns(conn) -> None:
                 raise
 
 
+def _import_scale_sniffer_weighings(c) -> None:
+    """One-off: readings stored by the first scale-sniffer version (table
+    `weighings`, local timestamps) move into weigh_ins. Idempotent via
+    UNIQUE(source, event_key); event_key = measured_at in UTC, the same key
+    POST /weight derives, so later retries from the Zero are still de-duplicated."""
+    from .weights import project_daily
+
+    if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='weighings'").fetchone():
+        return
+    cols = {r[1] for r in c.execute("PRAGMA table_info(weighings)")}
+    days = set()
+    for r in c.execute("SELECT * FROM weighings").fetchall():
+        m = datetime.fromisoformat(r["measured_at"]).astimezone(timezone.utc)
+        cur = c.execute(
+            """INSERT OR IGNORE INTO weigh_ins
+               (id, source, event_key, date, measured_at, weight_kg, raw_json, created_at, discord_notified_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                f"weighings:{r['id']}", r["source"], m.isoformat(), r["date"],
+                m.isoformat(timespec="milliseconds"), r["weight_kg"],
+                json.dumps({"impedance": r["impedance"]}) if r["impedance"] is not None else None,
+                datetime.fromisoformat(r["created_at"]).astimezone(timezone.utc).isoformat(),
+                r["discord_notified_at"] if "discord_notified_at" in cols else None,
+            ),
+        )
+        if cur.rowcount:
+            days.add(r["date"])
+    for d in sorted(days):
+        project_daily(c, d)
+
+
 def migrate() -> None:
     with connect() as c:
         c.executescript(SCHEMA)
         _add_missing_columns(c)
+        _import_scale_sniffer_weighings(c)  # before legacy: avoids date-only duplicates
         # Preserve old daily values without inventing measurement timestamps.
         c.execute("""
             INSERT OR IGNORE INTO weigh_ins
