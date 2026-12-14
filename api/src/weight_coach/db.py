@@ -130,7 +130,9 @@ CREATE TABLE IF NOT EXISTS workouts (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts(date);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_workouts_src_key ON workouts(source, event_key) WHERE event_key IS NOT NULL;
+-- NOTE: the unique (source, event_key) index is created in migrate() AFTER
+-- the ALTER TABLE migrations that add event_key, so existing databases without
+-- that column don't trip over the CREATE INDEX before they get it.
 
 CREATE TABLE IF NOT EXISTS pending_notifications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -229,6 +231,11 @@ def migrate() -> None:
     with connect() as c:
         c.executescript(SCHEMA)
         _add_missing_columns(c)
+        # Indexes that depend on columns added by _add_missing_columns go here.
+        c.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_workouts_src_key "
+            "ON workouts(source, event_key) WHERE event_key IS NOT NULL"
+        )
         _import_scale_sniffer_weighings(c)  # before legacy: avoids date-only duplicates
         # Preserve old daily values without inventing measurement timestamps.
         c.execute("""
