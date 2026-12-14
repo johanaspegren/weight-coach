@@ -34,7 +34,10 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
 
     @app.get("/health")
-    def health():
+    def health_root():
+        # Function renamed from `health` so it doesn't shadow the imported
+        # `health` route module (Python treats any name bound in a function
+        # as local throughout its entire body, even before the `def`).
         return {"ok": True}
 
     if settings.web_dist.exists():
