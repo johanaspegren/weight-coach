@@ -99,6 +99,89 @@ sudo systemctl daemon-reload
 sudo systemctl restart weight-coach-api weight-coach-worker weight-coach-bot
 ```
 
+## Scale sniffer — Pi Zero W
+
+A separate **Raspberry Pi Zero W v1.1** receives serial data tapped from the
+Cleverio scale. A reading has been captured successfully. This is separate from
+the application services above: no sniffer unit is shipped by this repository,
+and automatic ingestion into weight-coach is not yet verified.
+
+### Hosts and SSH
+
+- Application host: `hallway-server.local`, last observed at `192.168.68.109`,
+  SSH user `pi`.
+- Sniffer: `scale-sniffer.local`, last observed at `192.168.68.162`.
+  Use the username configured when provisioning its SD card; it has not been
+  recorded here.
+- Confirm current IPs in Deco; these are not documented DHCP reservations.
+
+From the Mac, replacing `SNIFFER_USER` with the configured username:
+
+```bash
+ssh SNIFFER_USER@192.168.68.162
+
+# If the sniffer cannot be reached directly, use the application host:
+ssh -J pi@hallway-server.local SNIFFER_USER@192.168.68.162
+```
+
+The Mac could reach hallway-server, but initial attempts to reach the sniffer
+failed with an incomplete ARP entry. Later, hallway-server successfully pinged
+`.162`, and SSH access to the sniffer was confirmed. Slow boot/network startup
+was suspected, but the cause was not established. There was no evidence requiring
+an SD-card reflash or SSH reconfiguration.
+
+### If Deco says online but SSH fails
+
+The original Zero W requires **2.4 GHz Wi-Fi** and WPA2-compatible security, not a
+WPA3-only network. Allow several minutes after boot before changing configuration.
+
+1. Confirm the current address and online status in Deco. Check main/guest network
+   membership, Device Isolation if available, and the connected mesh node.
+2. Test from hallway-server to distinguish a Mac-specific path issue:
+
+   ```bash
+   ssh pi@hallway-server.local
+   ping -c 3 -W 1 192.168.68.162
+   ip neigh show 192.168.68.162
+   nc -vz -w 5 192.168.68.162 22
+   ```
+
+   An incomplete/failed neighbour entry indicates address resolution is failing;
+   disabling SSH alone does not normally cause that. A refused TCP connection
+   usually means no listener or an explicit rejection; a timeout is inconclusive.
+3. Once logged into the sniffer, inspect boot, service and power health:
+
+   ```bash
+   systemd-analyze
+   systemctl --failed
+   vcgencmd get_throttled
+   ```
+
+   `throttled=0x0` means no current or historical undervoltage/throttling flags
+   were recorded. Inspect the boot journal if startup delays persist.
+
+### Preserve the working UART setup
+
+Disabling Bluetooth with `dtoverlay=disable-bt` and disabling `hciuart` are common
+steps when dedicating the primary UART to GPIO; they should not disable Wi-Fi or
+SSH. However, the original setup script has not been located or reviewed. Do not
+apply replacement UART settings blindly.
+
+Before reproducing the setup, record the working configuration from the sniffer:
+
+- OS version, setup script and any systemd service/capture command.
+- Boot configuration (`/boot/firmware/config.txt` on newer Raspberry Pi OS, or
+  `/boot/config.txt` on older images), including UART overlays.
+- Serial-console configuration and the serial device actually used.
+- Baud rate, data bits, parity, stop bits, exact pad/GPIO mapping and signal voltage.
+- A raw frame correlated with the weight shown on the scale.
+
+Keep the tap receive-only, with common GND and Pi TX disconnected. Verify the
+signal is 3.3 V compatible; Pi GPIO is not 5 V tolerant. Scale-pad RX/TX labels
+alone are not sufficient to determine the direction of the tapped traffic.
+See the [local capture status](../README.md#local-scale-capture--uart) for the
+remaining decoding and ingestion work.
+
 ## Generating VAPID keys (only needed for browser Web Push — Discord is easier)
 
 ```bash

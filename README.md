@@ -13,7 +13,7 @@ Personal AI-assisted weight and habit tracker. Runs on your own hardware, no clo
 **Data sources**
 
 - **Oura ring** — daily readiness, sleep score, HRV, activity kcal, workouts, stress, resilience, vO₂ max, tags. Polled every morning; manual `Sync Oura now` button in the PWA.
-- **Cleverio Wifi Scale 2** (via Tuya Cloud) — weight + raw body-composition properties, polled every 5 min from the device shadow.
+- **Cleverio Wifi Scale 2** — the current application integration polls weight + raw body-composition properties from the Tuya Cloud device shadow every 5 min. **Local UART capture has now produced a reading on a separate Pi Zero W**; forwarding it into weight-coach is still pending. See [local scale capture](#local-scale-capture--uart).
 - **Manual** — weight, meals, workouts, freetext nightly check-in via PWA or Discord slash commands.
 
 **Interaction layer**
@@ -133,7 +133,7 @@ Use `scripts/start-dev.sh --with-web` to start the Vite UI too, or add `--reload
 
 ## Deploy (Linux + systemd, e.g. RPi)
 
-See [`deploy/README.md`](deploy/README.md) — three user-mode services (`api`, `worker`, `bot`) + a nightly SQLite backup timer, plus the one-liner (`sudo loginctl enable-linger $USER`) that makes them survive reboots on a headless Pi.
+See [`deploy/README.md`](deploy/README.md) — three system-scoped services (`api`, `worker`, `bot`) + a nightly SQLite backup timer. It also documents access and troubleshooting for the separate scale-sniffer Pi Zero W.
 
 ## Restart the Rpi server
 
@@ -247,7 +247,8 @@ imply a fresh measurement. These are dashboard warnings, not
 out-of-band notifications. JSON/CSV exports include `weigh_ins`.
 
 Before deploying, take a SQLite backup, update/build the web app, and restart all
-three services so they use the new migration and recording logic. 
+three services so they use the new migration and recording logic.
+
 ### LAN scale reader (scale-sniffer)
 
 A Raspberry Pi Zero W (`scale-sniffer`) listens to the serial line between the
@@ -268,7 +269,8 @@ the impedance and whether the reading counts as the morning weight. `GET
 Tuya cloud polling is disabled by commenting out `TUYA_DEVICE_ID` in `.env`. The
 scale itself must stay paired in the Smart Life app, because it only sends its
 reading once the Wi-Fi module reports a cloud connection. Reader code, wiring and
-protocol notes are in the separate `scale-sniffer` project.
+protocol notes are in the separate `scale-sniffer` project — local UART ingestion
+is not yet an end-to-end replacement for Tuya cloud polling.
 
 Tests (temporary databases only):
 
@@ -276,6 +278,58 @@ Tests (temporary databases only):
 PYTHONPATH=api/src .venv/bin/python -m unittest discover -s api/tests -v
 npm --prefix web run build
 ```
+
+## Local scale capture — UART
+
+**Status: a reading has been captured from the scale using a Raspberry Pi Zero W
+v1.1 connected to the scale's serial pads (reported as RX and GND).** This is a
+hardware capture milestone, not yet an end-to-end weight-coach integration.
+
+### Devices and access
+
+| Device | Hostname | Last observed LAN IP |
+| --- | --- | --- |
+| Application host | `hallway-server.local` | `192.168.68.109` |
+| UART receiver, Pi Zero W v1.1 | `scale-sniffer.local` | `192.168.68.162` |
+| Cleverio scale, models 47990 / 47991 | Wi-Fi name `ESP_CAEAF3` | `192.168.68.125` |
+
+Addresses are observations, not guaranteed static assignments. The scale's Wi-Fi
+MAC is `F4:CF:A2:CA:EA:F3`. Saved Tuya device ID/local key credentials are in
+`tmp/tuya-history/device.json`; keep that file private and out of version control.
+
+### Investigation findings
+
+- A packet capture confirmed the scale's DHCP/ARP activity at `.125`.
+- TCP connection checks to ports 80, 443, 1883, 6668, 8080 and 8883 timed out.
+  No reachable LAN service was found; this does not prove none exists.
+- Phone and Mac BLE scans did not identify advertisements reliably attributable
+  to this scale. BLE measurement broadcasting remains unverified.
+- UART capture on the Pi Zero W produced a reading. Exact wiring direction,
+  voltage, baud rate, framing and payload decoding still need to be recorded
+  from the working setup; do not infer signal direction from an RX pad label.
+
+### Safety and next steps
+
+Use receive-only tapping: the observed scale signal goes to Pi RX, with a common
+GND and Pi TX disconnected. Verify **3.3 V-compatible signalling** before connecting;
+Pi GPIO is not 5 V tolerant. Power down before changing wiring and do not connect
+power rails between the boards without verifying the power design.
+
+Before making this the production source:
+
+1. Record the working pin mapping, electrical levels, serial device, baud rate,
+   framing, OS setup and capture command/service.
+2. Save a raw frame alongside the displayed weight; verify units, frame boundaries
+   and any checksum against repeated weigh-ins.
+3. Distinguish intermediate/stable frames and repeated transmissions from separate
+   weigh-ins; add reconnect/reboot handling and tests.
+4. Forward verified events into the existing timestamped `weigh_ins` storage with
+   source/event identity and a clear timestamp policy. Receipt time must not be
+   presented as a device-supplied measurement timestamp.
+
+The sniffer setup script and service are not currently documented in this
+repository. For boot/network diagnosis and access via hallway-server, see
+[`deploy/README.md`](deploy/README.md#scale-sniffer--pi-zero-w).
 
 ## Data export / import
 
