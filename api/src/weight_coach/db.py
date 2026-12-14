@@ -231,10 +231,15 @@ def migrate() -> None:
     with connect() as c:
         c.executescript(SCHEMA)
         _add_missing_columns(c)
-        # Indexes that depend on columns added by _add_missing_columns go here.
+        # Indexes that depend on columns added by _add_missing_columns.
+        # Note the FULL unique index (no WHERE) — a partial index can't be
+        # the target of ON CONFLICT without matching its filter clause,
+        # and SQLite's NULL != NULL rule means pre-event_key manual rows
+        # with (source='manual', event_key=NULL) don't conflict with each other.
+        c.execute("DROP INDEX IF EXISTS idx_workouts_src_key")  # drop old partial
         c.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_workouts_src_key "
-            "ON workouts(source, event_key) WHERE event_key IS NOT NULL"
+            "ON workouts(source, event_key)"
         )
         _import_scale_sniffer_weighings(c)  # before legacy: avoids date-only duplicates
         # Preserve old daily values without inventing measurement timestamps.

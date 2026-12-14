@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter
 
+from ..config import settings
 from ..db import connect
 
 router = APIRouter(prefix="/health", tags=["health"])
@@ -29,12 +30,29 @@ def _parse(ts: str | None) -> datetime | None:
         return None
 
 
+def _configured_sources() -> set[str]:
+    """Only surface sources the user has actually set up — unused providers
+    would just show as perpetually stale noise otherwise."""
+    cfg: set[str] = set()
+    if settings.oura_token:
+        cfg.add("oura")
+    if settings.garmin_email:
+        cfg.add("garmin")
+    if settings.tuya_device_id:
+        cfg.add("tuya")
+    # scale-sniffer registers via its own heartbeat; include it if any row exists.
+    cfg.update({"scale-sniffer", "scale"})
+    return cfg
+
+
 @router.get("/providers")
 def providers():
     with connect() as c:
         rows = c.execute(
             "SELECT source, attempted_at, succeeded_at, error FROM sync_status"
         ).fetchall()
+    allowed = _configured_sources()
+    rows = [r for r in rows if r["source"] in allowed]
 
     now = datetime.now(timezone.utc)
     out = []
