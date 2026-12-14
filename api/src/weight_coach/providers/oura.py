@@ -9,6 +9,7 @@ import httpx
 
 from ..config import settings
 from ..db import connect
+from . import health
 
 log = logging.getLogger(__name__)
 
@@ -57,6 +58,14 @@ def _fetch_soft(client: httpx.Client, endpoint: str, start: date, end: date) -> 
 
 
 def sync(days: int = 7) -> int:
+    """Wrapper that records sync health; inner `_sync` does the actual work."""
+    with health.track("oura"):
+        if not settings.oura_token:
+            raise RuntimeError("OURA_TOKEN not configured")
+        return _sync(days)
+
+
+def _sync(days: int = 7) -> int:
     """Pull the last `days` days from Oura and upsert into oura_raw. Returns rows written."""
     end = date.today()
     start = end - timedelta(days=days)
@@ -170,8 +179,128 @@ def sync(days: int = 7) -> int:
             )
             written += 1
 
+        # Ingest individual Oura workouts into the main workouts table.
+        # Idempotent on (source='oura', event_key=start_datetime).
+        _ingest_oura_workouts(db, workouts_raw)
+
     log.info("Oura sync: %d days", written)
     return written
+
+
+# Oura's `activity` string → our normalized `kind` column.
+_ACTIVITY_MAP = {
+    "elliptical": "x-trainer",
+    "cross_training": "x-trainer",
+    "cross_country_running": "run",
+    "running": "run",
+    "walking": "walk",
+    "cycling": "other",
+    "swimming": "other",
+}
+
+
+def _duration_minutes(start_iso: str | None, end_iso: str | None) -> int | None:
+    """Minutes between two ISO-8601 timestamps (incl. tz offset). None on bad input."""
+    if not start_iso or not end_iso:
+        return None
+    try:
+        s = datetime.fromisoformat(start_iso)
+        e = datetime.fromisoformat(end_iso)
+    except (TypeError, ValueError):
+        return None
+    secs = (e - s).total_seconds()
+    if secs <= 0:
+        return None
+    return int(round(secs / 60))
+
+
+def _ingest_oura_workouts(db, workouts_raw: list[dict]) -> list[dict]:
+    """Insert each Oura workout into `workouts` (idempotent). Queue a Discord DM
+    for any newly-inserted session. Returns the list of newly-inserted rows."""
+    newly_inserted: list[dict] = []
+    for w in workouts_raw:
+        start_dt = w.get("start_datetime")
+        if not start_dt:
+            continue
+        day = w.get("day") or start_dt[:10]
+        activity = (w.get("activity") or "other").lower()
+        kind = _ACTIVITY_MAP.get(activity, "other")
+        duration = _duration_minutes(start_dt, w.get("end_datetime"))
+        kcal = int(w.get("calories") or 0) or None
+        hr = w.get("average_heart_rate")
+        avg_hr = int(hr) if hr else None
+        start_time_hhmm = start_dt[11:16] if len(start_dt) >= 16 else None
+        source_label = (w.get("source") or "auto_detected").lower()  # auto_detected|confirmed|manual
+        notes = f"oura · {activity} · {source_label}"
+
+        cur = db.execute(
+            """
+            INSERT INTO workouts
+                (date, source, event_key, kind, duration_min, kcal_burn,
+                 avg_hr, start_time, notes, created_at)
+            VALUES (?, 'oura', ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(source, event_key) DO UPDATE SET
+                duration_min = excluded.duration_min,
+                kcal_burn    = excluded.kcal_burn,
+                avg_hr       = excluded.avg_hr,
+                notes        = excluded.notes
+            """,
+            (day, start_dt, kind, duration, kcal, avg_hr,
+             start_time_hhmm, notes, datetime.utcnow().isoformat()),
+        )
+        # changes() == 1 for new insert, 2 for conflict-update (SQLite quirk: 1 for both actually).
+        # Safer: SELECT to check if created_at matches our timestamp.
+        # Only DM for workouts that ended within the last 6 hours — prevents
+        # flooding on first sync (a week of backfill would otherwise queue
+        # ~10 pings). _queue_workout_notification also dedups on event_key.
+        try:
+            end_dt = datetime.fromisoformat(w.get("end_datetime") or start_dt)
+            fresh = (datetime.now(end_dt.tzinfo) - end_dt).total_seconds() < 6 * 3600
+        except (TypeError, ValueError):
+            fresh = False
+        if fresh and _queue_workout_notification(
+            db, start_dt, kind, duration, kcal, start_time_hhmm,
+        ):
+            newly_inserted.append({
+                "kind": kind, "duration": duration, "kcal": kcal,
+                "start": start_time_hhmm, "day": day,
+            })
+    return newly_inserted
+
+
+def _queue_workout_notification(
+    db,
+    event_key: str,
+    kind: str,
+    duration: int | None,
+    kcal: int | None,
+    start_time: str | None,
+) -> bool:
+    """Idempotent: only queues once per Oura workout. Returns True if queued."""
+    # Dedup by looking for a previous notification with the same event_key in the body.
+    tag = f"[oura:{event_key}]"
+    existing = db.execute(
+        "SELECT 1 FROM pending_notifications WHERE body LIKE ? LIMIT 1",
+        (f"%{tag}%",),
+    ).fetchone()
+    if existing:
+        return False
+    body_parts = [f"**{kind}**"]
+    if start_time:
+        body_parts.append(f"at {start_time}")
+    if duration:
+        body_parts.append(f"· {duration} min")
+    if kcal:
+        body_parts.append(f"· {kcal} kcal")
+    body = "🏃 " + " ".join(body_parts) + f"\n{tag}"
+    db.execute(
+        """
+        INSERT INTO pending_notifications (kind, title, body, created_at)
+        VALUES ('workout', ?, ?, ?)
+        """,
+        ("Oura workout detected", body, datetime.utcnow().isoformat()),
+    )
+    return True
 
 
 if __name__ == "__main__":

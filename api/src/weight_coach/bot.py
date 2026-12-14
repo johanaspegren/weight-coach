@@ -426,6 +426,48 @@ async def scale_notify():
         log.exception("Scale reading DM failed")
 
 
+# ───────────────────────── Generic notification queue ─────────────────────────
+
+
+def _pending_notifications() -> list[tuple[int, str, str]]:
+    with connect() as c:
+        rows = c.execute(
+            "SELECT id, title, body FROM pending_notifications "
+            "WHERE sent_at IS NULL ORDER BY id ASC LIMIT 20"
+        ).fetchall()
+    return [(r["id"], r["title"], r["body"]) for r in rows]
+
+
+def _mark_notification_sent(notif_id: int, error: str | None = None) -> None:
+    with connect() as c:
+        c.execute(
+            "UPDATE pending_notifications SET sent_at = ?, error = ? WHERE id = ?",
+            (datetime.now(timezone.utc).isoformat(), error, notif_id),
+        )
+
+
+@tasks.loop(seconds=30)
+async def notification_pump():
+    """Drain the pending_notifications queue → DM the whitelisted user."""
+    if not settings.discord_user_id:
+        return
+    try:
+        pending = await asyncio.to_thread(_pending_notifications)
+        if not pending:
+            return
+        user = await client.fetch_user(int(settings.discord_user_id))
+        for notif_id, title, body in pending:
+            try:
+                await user.send(f"**{title}**\n{body}")
+                await asyncio.to_thread(_mark_notification_sent, notif_id)
+                log.info("Notification %s sent", notif_id)
+            except Exception as e:
+                await asyncio.to_thread(_mark_notification_sent, notif_id, str(e)[:500])
+                log.exception("Notification %s failed", notif_id)
+    except Exception:
+        log.exception("Notification pump failed")
+
+
 # ───────────────────────────────── boot ────────────────────────────────────────
 
 
@@ -449,6 +491,8 @@ async def on_ready():
         checkin_nudge.start()
     if not scale_notify.is_running():
         scale_notify.start()
+    if not notification_pump.is_running():
+        notification_pump.start()
 
 
 def main() -> None:

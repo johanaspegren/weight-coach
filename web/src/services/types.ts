@@ -102,6 +102,16 @@ export interface DailyDetail {
   workouts: Workout[];
 }
 
+export interface ProviderHealth {
+  source: string;
+  status: "ok" | "stale" | "error";
+  attempted_at: string | null;
+  succeeded_at: string | null;
+  age_seconds: number | null;
+  stale_after_seconds: number;
+  error: string | null;
+}
+
 export interface MealEstimate {
   kcal: number | null;
   protein_g: number | null;

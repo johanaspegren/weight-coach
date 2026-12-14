@@ -23,6 +23,7 @@ from garminconnect import Garmin, GarminConnectAuthenticationError, GarminConnec
 
 from ..config import settings
 from ..db import connect
+from . import health
 
 log = logging.getLogger(__name__)
 
@@ -117,6 +118,14 @@ def _fetch_day(g: Garmin, day: date) -> dict:
 
 
 def sync(days: int = 3) -> int:
+    """Wrapper that records sync health; inner `_sync` does the actual work."""
+    with health.track("garmin"):
+        if not settings.garmin_email:
+            raise RuntimeError("GARMIN_EMAIL not configured")
+        return _sync(days)
+
+
+def _sync(days: int = 3) -> int:
     """Pull the last `days` days from Garmin and upsert. Returns rows written."""
     g = _client()
     if g is None:

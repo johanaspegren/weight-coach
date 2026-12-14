@@ -204,6 +204,16 @@ export function useCheckin() {
   });
 }
 
+export function useProvidersHealth() {
+  return useQuery({
+    queryKey: ["providers_health"],
+    queryFn: api.getProvidersHealth,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    staleTime: 20_000,
+  });
+}
+
 export function useSyncGarmin() {
   const qc = useQueryClient();
   return useMutation({

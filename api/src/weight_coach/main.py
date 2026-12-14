@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import migrate
-from .routes import checkin, daily, data, garmin, meals, oura, push, scale, tuya, weight, workouts
+from .routes import checkin, daily, data, garmin, health, meals, oura, push, scale, tuya, weight, workouts
 
 
 def create_app() -> FastAPI:
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
     app.include_router(scale.router)
     app.include_router(push.router)
     app.include_router(data.router)
+    app.include_router(health.router)
 
     @app.get("/health")
     def health():

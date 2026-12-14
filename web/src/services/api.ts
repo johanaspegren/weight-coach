@@ -101,6 +101,10 @@ export const syncOura = () =>
 export const syncGarmin = () =>
   request<{ ok: true; days_written: number }>("/garmin/sync", { method: "POST" });
 
+// Health
+export const getProvidersHealth = () =>
+  request<import("./types").ProviderHealth[]>("/health/providers");
+
 // Push
 export const getVapidKey = () => request<{ key: string }>("/push/vapid-key");
 export const postSubscription = (sub: PushSubscriptionJSON) =>

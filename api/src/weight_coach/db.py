@@ -119,15 +119,29 @@ CREATE TABLE IF NOT EXISTS coach_notes (
 CREATE TABLE IF NOT EXISTS workouts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date TEXT NOT NULL,
-    source TEXT NOT NULL,           -- 'manual' | 'oura'
+    source TEXT NOT NULL,           -- 'manual' | 'oura' | 'garmin' | 'discord' | 'web'
+    event_key TEXT,                 -- stable id from the source (e.g. Oura start_datetime) for idempotent ingest
     kind TEXT NOT NULL,             -- 'x-trainer' | 'run' | 'walk' | 'other'
     duration_min INTEGER,
     kcal_burn INTEGER,
     avg_hr INTEGER,
+    start_time TEXT,                -- HH:MM in local timezone, optional
     notes TEXT,
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_workouts_date ON workouts(date);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_workouts_src_key ON workouts(source, event_key) WHERE event_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS pending_notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,             -- 'workout' | 'weight' | 'general'
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    sent_at TEXT,
+    error TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_pending_unsent ON pending_notifications(sent_at) WHERE sent_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS push_subs (
     endpoint TEXT PRIMARY KEY,
@@ -159,6 +173,8 @@ def connect():
 # Idempotent ADD COLUMN migrations for existing databases. SQLite raises if the
 # column already exists — swallow that specific error only.
 _COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
+    ("workouts", "event_key", "TEXT"),
+    ("workouts", "start_time", "TEXT"),
     ("oura_raw", "stress_high_min", "INTEGER"),
     ("oura_raw", "recovery_high_min", "INTEGER"),
     ("oura_raw", "resilience_level", "TEXT"),

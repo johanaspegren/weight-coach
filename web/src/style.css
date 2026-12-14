@@ -169,6 +169,25 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .source-badge.garmin { color: var(--warm); background: rgba(252, 165, 165, 0.10); border-color: var(--warm); }
 .source-badge.scale { color: var(--highlight); background: rgba(252, 211, 77, 0.10); border-color: var(--highlight); }
 
+.health-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.health-row:last-child { border-bottom: none; }
+.health-dot { margin-right: 6px; }
+.health-badge {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
 .detail-header {
   display: flex;
   align-items: baseline;
