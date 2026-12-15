@@ -250,12 +250,13 @@ def _ingest_oura_workouts(db, workouts_raw: list[dict]) -> list[dict]:
         )
         # changes() == 1 for new insert, 2 for conflict-update (SQLite quirk: 1 for both actually).
         # Safer: SELECT to check if created_at matches our timestamp.
-        # Only DM for workouts that ended within the last 6 hours — prevents
-        # flooding on first sync (a week of backfill would otherwise queue
-        # ~10 pings). _queue_workout_notification also dedups on event_key.
+        # Only DM for workouts that ended in the last 24 hours — gives
+        # overnight DNS outages a chance to recover without us silently
+        # dropping yesterday's session. _queue_workout_notification still
+        # dedups on event_key, so safe to widen without risking duplicates.
         try:
             end_dt = datetime.fromisoformat(w.get("end_datetime") or start_dt)
-            fresh = (datetime.now(end_dt.tzinfo) - end_dt).total_seconds() < 6 * 3600
+            fresh = (datetime.now(end_dt.tzinfo) - end_dt).total_seconds() < 24 * 3600
         except (TypeError, ValueError):
             fresh = False
         if fresh and _queue_workout_notification(
