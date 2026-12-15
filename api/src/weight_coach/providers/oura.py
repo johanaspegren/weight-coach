@@ -254,18 +254,28 @@ def _ingest_oura_workouts(db, workouts_raw: list[dict]) -> list[dict]:
         # overnight DNS outages a chance to recover without us silently
         # dropping yesterday's session. _queue_workout_notification still
         # dedups on event_key, so safe to widen without risking duplicates.
+        age_s: float | None = None
         try:
             end_dt = datetime.fromisoformat(w.get("end_datetime") or start_dt)
-            fresh = (datetime.now(end_dt.tzinfo) - end_dt).total_seconds() < 24 * 3600
-        except (TypeError, ValueError):
+            age_s = (datetime.now(end_dt.tzinfo) - end_dt).total_seconds()
+            fresh = age_s < 24 * 3600
+        except (TypeError, ValueError) as parse_err:
+            log.warning("Oura workout tz parse failed for %s: %s", start_dt, parse_err)
             fresh = False
-        if fresh and _queue_workout_notification(
-            db, start_dt, kind, duration, kcal, start_time_hhmm,
-        ):
-            newly_inserted.append({
-                "kind": kind, "duration": duration, "kcal": kcal,
-                "start": start_time_hhmm, "day": day,
-            })
+        log.info(
+            "Oura workout %s %s: age=%.1fh fresh=%s",
+            kind, start_dt, (age_s or -1) / 3600, fresh,
+        )
+        if fresh:
+            queued = _queue_workout_notification(
+                db, start_dt, kind, duration, kcal, start_time_hhmm,
+            )
+            log.info("Oura workout %s notification queued=%s", start_dt, queued)
+            if queued:
+                newly_inserted.append({
+                    "kind": kind, "duration": duration, "kcal": kcal,
+                    "start": start_time_hhmm, "day": day,
+                })
     return newly_inserted
 
 
